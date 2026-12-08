@@ -11,6 +11,9 @@
 #'   associated suitability indices for each parameter with appropriate column names.
 #'   Models containing both categorical and continuous parameters must be entered as a dataframe.
 #' @param figure.name output figure file name structured as "filename.jpeg".
+#' @param remove_NA boolean TRUE or FALSE specifying whether missing variables 
+#' (i.e., variables found in other models for the same species, represented by NA 
+#' columns in HSImodels) should be excluded from printed plots
 #'
 #' @return A multi-panel *.jpeg figure showing all suitability curves.
 #'
@@ -55,9 +58,27 @@
 #' HSIplotter(HSImodels$barredowl, tempfile("BarredOwl",fileext=".jpeg"))
 #'
 #' @export
-HSIplotter <- function(SI, figure.name){
-  warning("U.S. Army Corps of Engineers users must have approval from the National Ecosystem 
+HSIplotter <- function(SI, figure.name, remove_NA = TRUE){
+  
+  # Test if model is not a blue book model - warn users if not
+  if (any(vapply(HSImodels, identical, logical(1), y = SI))) {
+    # If true, pull SIV names based on column names in SI
+    model = names(which(vapply(HSImodels, identical, logical(1), y = SI))) # Pull name of target model
+    model_info = HSImetadata[which(HSImetadata$model == model[1]),9:40, drop = FALSE] # Store the model's SIV metadata
+    SI_names = names(SI)[seq(2, ncol(SI), by = 2)] # Pull column names from SI
+    idx = match(SI_names, model_info) # Match position of names to SI
+    SIV_names = names(model_info)[idx] # Store names in correct position
+  } else {
+    warning("U.S. Army Corps of Engineers users must have approval from the National Ecosystem 
   Planning Center of Expertise (Eco-PCX) prior to application of a new model.")
+    SIV_names = colnames(SI)[seq(2, ncol(SI), by = 2)]
+  }
+  
+  # If remove_NA is TRUE and SI contains NA columns, remove them
+  if (remove_NA == TRUE) {
+    SI <- SI[, colSums(!is.na(SI)) > 0, drop = FALSE]
+    SIV_names = SIV_names[!is.na(SIV_names)]
+  }
   
   # Save old par and restore upon exiting function
     oldpar <- par("mfrow", "mgp", "mar")
@@ -94,6 +115,7 @@ HSIplotter <- function(SI, figure.name){
     if(SI.cont[i] == TRUE){
       plot(SI[,2*i-1], SI[,2*i], pch=19, col="black",
            xlab=colnames(SI)[2*i-1], ylab="Suitability Index",
+           main = SIV_names[i],
            ylim=c(0,1))
       lines(SI[,2*i-1], SI[,2*i], lwd=2, col="black")
       box()
@@ -102,6 +124,7 @@ HSIplotter <- function(SI, figure.name){
     } else {
       barplot(SI[,2*i], names.arg=SI[,2*i-1], col="black",
               xlab=colnames(SI)[2*i-1], ylab="Suitability Index",
+              main = SIV_names[i],
               ylim=c(0,1))
       box()
     }
