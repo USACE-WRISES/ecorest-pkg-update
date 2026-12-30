@@ -9,8 +9,18 @@
 #'
 #' @param SI list, matrix, or data frame of suitability curves ordered as parameter breakpoints and
 #'   associated suitability indices for each parameter with appropriate column names.
-#'   Models containing both categorical and continuous parameters must be entered as a dataframe.
+#'   Models containing both categorical and continuous parameters must be entered as a data frame.
 #' @param figure.name output figure file name structured as "filename.jpeg".
+#' @param xlabs named vector of character strings used to label the x-axes of plots. 
+#' Names should be identical to the column name to be replaced, and character strings 
+#' should be the axes label you wish to print.
+#' @param pointsize numeric value specifying the text size in the figure. By default, pointsize = 20.
+#' @param width numeric value specifying the width of the jpeg figure in inches. By default, width = 16.
+#' @param remove_NA boolean TRUE or FALSE specifying whether missing variables 
+#' (i.e., variables found in other models for the same species, represented by NA 
+#' columns in HSImodels) should be excluded from printed plots
+#' @param show_main boolean value determining whether each plot should have a title. 
+#' By default, plots are titled.
 #'
 #' @return A multi-panel *.jpeg figure showing all suitability curves.
 #'
@@ -55,9 +65,37 @@
 #' HSIplotter(HSImodels$barredowl, tempfile("BarredOwl",fileext=".jpeg"))
 #'
 #' @export
-HSIplotter <- function(SI, figure.name){
-  warning("U.S. Army Corps of Engineers users must have approval from the National Ecosystem 
+HSIplotter <- function(SI, figure.name, xlabs = NULL, pointsize = 20, width = 16, remove_NA = TRUE, show_main = TRUE){
+  
+  # Test if model is not a blue book model - warn users if not
+  if (any(vapply(HSImodels, identical, logical(1), y = SI))) {
+    # If true, pull SIV names based on column names in SI
+    model = names(which(vapply(HSImodels, identical, logical(1), y = SI))) # Pull name of target model
+    model_info = HSImetadata[which(HSImetadata$model == model[1]),9:40, drop = FALSE] # Store the model's SIV metadata
+    SI_names = names(SI)[seq(2, ncol(SI), by = 2)] # Pull column names from SI
+    idx = match(SI_names, model_info) # Match position of names to SI
+    SIV_names = names(model_info)[idx] # Store names in correct position
+  } else {
+    warning("U.S. Army Corps of Engineers users must have approval from the National Ecosystem 
   Planning Center of Expertise (Eco-PCX) prior to application of a new model.")
+    SIV_names = NULL
+  }
+  
+  # If remove_NA is TRUE and SI contains NA columns, remove them
+  if (isTRUE(remove_NA)) {
+    x_cols <- seq.int(1L, ncol(SI), by = 2L)
+    si_cols <- x_cols + 1L
+    
+    has_data <- colSums(!is.na(SI)) > 0L
+    keep <- has_data[x_cols] & has_data[si_cols]
+    
+    SI <- SI[, rep(keep, each = 2L), drop = FALSE]
+    SIV_names <- SIV_names[keep]
+  }
+  
+  if (ncol(SI) == 0L) {
+    stop("No suitability curves to plot.", call. = FALSE)
+  }
   
   # Save old par and restore upon exiting function
     oldpar <- par("mfrow", "mgp", "mar")
@@ -65,6 +103,28 @@ HSIplotter <- function(SI, figure.name){
 
   # Number of variables in the suitability index model
   nSI <- length(colnames(SI)) / 2
+  
+  # Assign axes names based on original column names or user-supplied names
+  x_cols <- colnames(SI)[seq.int(1L, ncol(SI), by = 2L)]
+  x_labels <- x_cols
+  
+  if (!is.null(xlabs)) {
+    keys <- names(xlabs)
+    
+    if (!is.character(xlabs) || is.null(keys) ||
+        anyNA(keys) || any(!nzchar(keys)) || anyDuplicated(keys) > 0L) {
+      stop("`xlabs` must be a character vector named with unique x-column names.",
+           call. = FALSE)
+    }
+    
+    idx <- match(keys, x_cols)
+    if (anyNA(idx)) {
+      stop("No plotted x column named: ",
+           paste(keys[is.na(idx)], collapse = ", "), call. = FALSE)
+    }
+    
+    x_labels[idx] <- unname(xlabs)
+  }
   
   # Check that no columns contain invalid values
   if (any(unlist(lapply(SI, function(x) {
@@ -85,25 +145,35 @@ HSIplotter <- function(SI, figure.name){
   for(i in 1:nSI){SI.cont[i] <- is.numeric(SI[1,2*i-1])}
 
   # Create plot and set formatting
-  jpeg(filename=figure.name, units="in", width=12, height=4*ceiling(nSI/3), res=400)
+  jpeg(filename=figure.name, units="in", width=width, height=4*ceiling(nSI/3), pointsize = pointsize, res=400)
   par(mfrow=c(ceiling(nSI/3),3), mgp=c(2,0.5,0), mar=c(3.5,3.5,3,1))
 
   # Loop to add suitability curves as separate plots
   for(i in 1:nSI){
+    
+    # Define plot titles
+    main_title <- if (isTRUE(show_main)) SIV_names[i] else NULL
+    
     # Continuous variables
     if(SI.cont[i] == TRUE){
       plot(SI[,2*i-1], SI[,2*i], pch=19, col="black",
-           xlab=colnames(SI)[2*i-1], ylab="Suitability Index",
+           xlab=x_labels[i], ylab="Suitability Index",
+           main = main_title,
            ylim=c(0,1))
       lines(SI[,2*i-1], SI[,2*i], lwd=2, col="black")
       box()
+      mtext(sprintf("(%s)", LETTERS[i]),
+            side = 3, line = 0.3, adj = 0, font = 2)
 
     # Categorical variables
     } else {
       barplot(SI[,2*i], names.arg=SI[,2*i-1], col="black",
-              xlab=colnames(SI)[2*i-1], ylab="Suitability Index",
+              xlab=x_labels[i], ylab="Suitability Index",
+              main = main_title,
               ylim=c(0,1))
       box()
+      mtext(sprintf("(%s)", LETTERS[i]),
+            side = 3, line = 0.3, adj = 0, font = 2)
     }
   }
   invisible(dev.off())
