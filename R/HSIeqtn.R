@@ -14,11 +14,16 @@
 #' from 0 to 1 used in the model specified in HSImodelname. Names must correspond 
 #' exactly with SIV names (e.g., "SIV1", "SIV1B", "SIV2", etc.)
 #' @param HSImetadata a data frame of HSI model metadata within the ecorest package.
+#' @param report_comps a boolean variable determining whether the results of component 
+#' equation calculations should be reported alongside the overall HSI score. By default, 
+#' component values are not reported.
 #' @param exclude a vector of character strings specifying components to be excluded 
 #' from calculations. Non-NULL 'exclude' inputs are only applicable to models that explicitly
 #' provide instructions for use in the note column of HSImetadata.
 #'
-#' @return A numeric value between zero and one representing the composite habitat suitability index score. 
+#' @return if report_comps is FALSE, returns a numeric value between zero and one 
+#' representing the composite habitat suitability index score. If report_comps is TRUE, 
+#' returns a list containing the final HSI score and the component scores.
 #' Outputs are displayed with two decimal places, but returned numeric values retain full precision for 
 #' subsequent calculations. Users should consider the appropriate number of significant digits to retain 
 #' when reporting results.
@@ -78,7 +83,7 @@
 #'                                     "SIV16" = NA), HSImetadata, exclude=c("CE")) 
 #'
 #' @export
-HSIeqtn <- function(HSImodelname, SIV, HSImetadata,exclude=NULL){
+HSIeqtn <- function(HSImodelname, SIV, HSImetadata, report_comps = FALSE, exclude=NULL){
   
   # Convert SIV to a simple named vector
   SIV <- unlist(SIV, use.names = TRUE)
@@ -266,7 +271,20 @@ HSIeqtn <- function(HSImodelname, SIV, HSImetadata,exclude=NULL){
     HSI.out4 <- HSI.out3$Eqtn
   }
   
-  # Return HSI outcome: display two decimal places, retain full precision
-  cat(sprintf("%.2f\n", HSI.out4))
-  return(invisible(HSI.out4))
+  # Store final HSI score
+  out <- HSI.out4
+  
+  # If report_comps is true, return component values
+  if (isTRUE(report_comps)) {
+    Comp.out <- HSI.out3[, startsWith(names(HSI.out3), "C"), drop = FALSE]
+    
+    for (nm in names(Comp.out)) {
+      cat(sprintf("%s: %.2f\n", nm, Comp.out[[nm]]))
+    }
+    
+    out <- list(HSI.out4 = HSI.out4, Comp.out = Comp.out)
+  }
+  
+  cat(sprintf("HSI: %.2f\n", HSI.out4))
+  return(invisible(out))
 }
