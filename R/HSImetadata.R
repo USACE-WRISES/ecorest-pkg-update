@@ -1,8 +1,8 @@
 #' Habitat suitability index (HSI) model metadata
 #'
-#' Metadata for 351 U.S. Fish and Wildlife Service Habitat suitability index (HSI) models
+#' Metadata for 354 U.S. Fish and Wildlife Service Habitat suitability index (HSI) models
 #'
-#' @format A data frame with 351 rows and 85 variables:
+#' @format A data frame with 354 rows and 87 variables:
 #'
 #' \describe{
 #'   \item{model}{Model name}
@@ -54,43 +54,43 @@
 #'   \item{CCF}{Cover-food component equation}
 #'   \item{CCSF}{Cover-food shrub component equation}
 #'   \item{CCHF}{Cover-food herbaceous component equation}
-#'   \item{CWF}{Winter food component}
-#'   \item{CSF}{Summer food component}
-#'   \item{CFF}{Fall food component}
-#'   \item{CW}{Water component}
-#'   \item{CCB}{Cover breeding component}
-#'   \item{CB}{Brood component}
-#'   \item{CN}{Nest component}
-#'   \item{CNBC}{Nest-brood cover component}
-#'   \item{CCN}{Cover nesting component}
-#'   \item{CP}{Pair habitat component}
-#'   \item{CWQ}{Water quality component}
-#'   \item{CWWQ}{Winter water quality component}
-#'   \item{CR}{Reproduction component}
-#'   \item{CCR}{Cover reproduction component}
-#'   \item{CD}{Disturbance component}
-#'   \item{COT}{Other component}
-#'   \item{CWOT}{Winter other component}
-#'   \item{CL}{Larval component}
-#'   \item{CEL}{Embryo and larval component}
-#'   \item{CE}{Embryo component}
-#'   \item{CJ}{Juvenile component}
-#'   \item{CFr}{Fry component}
-#'   \item{CS}{Spawning component}
-#'   \item{CA}{Adult component}
-#'   \item{CI}{Island component}
-#'   \item{CIN}{Interspersion component}
-#'   \item{CNI}{Non-island component}
-#'   \item{CWFC}{Winter cover food component}
-#'   \item{CFBS}{Summer food brood component}
-#'   \item{CFSWF}{Fall spring winter food component}
-#'   \item{CSPF}{Spring food component}
-#'   \item{CWC}{Winter cover component}
-#'   \item{CCFS}{Fall to spring cover component}
-#'   \item{CSS}{Substrate-suspended solids component}
-#'   \item{CT}{Topography component}
-#'   \item{CTe}{Temperature component}
-#'   \item{CJA}{Juvenile adult component}
+#'   \item{CWF}{Winter food component equation}
+#'   \item{CSF}{Summer food component equation}
+#'   \item{CFF}{Fall food component equation}
+#'   \item{CW}{Water component equation}
+#'   \item{CCB}{Cover breeding component equation}
+#'   \item{CB}{Brood component equation}
+#'   \item{CN}{Nest component equation}
+#'   \item{CNBC}{Nest-brood cover component equation}
+#'   \item{CCN}{Cover nesting component equation}
+#'   \item{CP}{Pair habitat component equation}
+#'   \item{CWQ}{Water quality component equation}
+#'   \item{CWWQ}{Winter water quality component equation}
+#'   \item{CR}{Reproduction component equation}
+#'   \item{CCR}{Cover reproduction component equation}
+#'   \item{CD}{Disturbance component equation}
+#'   \item{COT}{Other component equation}
+#'   \item{CWOT}{Winter other component equation}
+#'   \item{CL}{Larval component equation}
+#'   \item{CEL}{Embryo and larval component equation}
+#'   \item{CE}{Embryo component equation}
+#'   \item{CJ}{Juvenile component equation}
+#'   \item{CFr}{Fry component equation}
+#'   \item{CS}{Spawning component equation}
+#'   \item{CA}{Adult component equation}
+#'   \item{CI}{Island component equation}
+#'   \item{CIN}{Interspersion component equation}
+#'   \item{CNI}{Non-island component equation}
+#'   \item{CWFC}{Winter cover food component equation}
+#'   \item{CFBS}{Summer food brood component equation}
+#'   \item{CFSWF}{Fall spring winter food component equation}
+#'   \item{CSPF}{Spring food component equation}
+#'   \item{CWC}{Winter cover component equation}
+#'   \item{CCFS}{Fall to spring cover component equation}
+#'   \item{CSS}{Substrate-suspended solids component equation}
+#'   \item{CT}{Topography component equation}
+#'   \item{CTe}{Temperature component equation}
+#'   \item{CJA}{Juvenile adult component equation}
 #'   \item{Eqtn}{HSI overarching model equation in R syntax}
 #' }
 #' @source \url{https://pubs.usgs.gov/}
